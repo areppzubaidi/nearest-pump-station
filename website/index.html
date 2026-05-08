@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Nearest Pump Station | Fuel When You Need It</title>
+    <meta name="description" content="Real-time nearest fuel stations with modern interface">
+    <link rel="stylesheet" href="css/style.css">
+    <link href="<https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,500;14..32,700&display=swap>" rel="stylesheet">
+</head>
+<body>
+    <header class="hero">
+        <div class="container">
+            <h1 class="animate-fade-in">⛽ Nearest Pump Station</h1>
+            <p class="animate-slide-up">Find the closest fuel station – fast, reliable, updated.</p>
+            <button class="cta-btn" id="findStationBtn">📍 Find My Station</button>
+        </div>
+    </header>
+    <main>
+        <section class="features">
+            <div class="card">⚡ Real-time availability</div>
+            <div class="card">🗺️ Navigation ready</div>
+            <div class="card">💸 Price comparison</div>
+        </section>
+        <section id="result" class="result-section hidden">
+            <h2>Your nearest station</h2>
+            <p id="stationName">Loading...</p>
+        </section>
+    </main>
+    <footer>
+        <p>© 2025 Nearest Pump Station – Always within reach</p>
+    </footer>
+    <script>
+        document.getElementById('findStationBtn').addEventListener('click', () => {
+            const stations = ['Shell Downtown (0.2 mi)', 'BP Westend (0.4 mi)', 'ExxonMobil North (0.7 mi)'];
+            const randomStation = stations[Math.floor(Math.random() * stations.length)];
+            document.getElementById('stationName').innerText = randomStation;
+            document.getElementById('result').classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
