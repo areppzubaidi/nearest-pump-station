@@ -1,0 +1,45 @@
+name: 'Application Build & Test'
+
+on:
+  push:
+    paths:
+      - 'website/**'
+      - 'Dockerfile'
+      - 'nginx.conf'
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t nearest-pump-station:${{ github.sha }} .
+
+      - name: Run container test
+        run: |
+          docker run -d -p 8080:80 --name test nearest-pump-station:${{ github.sha }}
+          sleep 5
+          curl --fail http://localhost:8080/health || exit 1
+          docker stop test && docker rm test
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push image
+        run: |
+          docker tag nearest-pump-station:${{ github.sha }} ${{ secrets.DOCKERHUB_USERNAME }}/nearest-pump-station:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/nearest-pump-station:latest
+
+      - name: Trigger Ansible pipeline (optional)
+        run: |
+          curl -X POST -H "Authorization: token ${{ secrets.GITHUB_PAT }}" \
+          -H "Accept: application/vnd.github.v3+json" \
+          https://api.github.com/repos/areppzubaidi/nearest-pump-station/actions/workflows/ansible.yml/dispatches \
+          -d '{"ref":"main"}'
